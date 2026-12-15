@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth/account.dart';
 import '../shops/shop.dart';
 import 'cart.dart';
 
@@ -94,11 +95,20 @@ class CartController {
       lines.fold(0, (sum, l) => sum + l.qty);
 }
 
-/// Where the cart is kept. main.dart sets it: in memory until sign-in
-/// (FIL-149), then Firestore. Tests set their own.
-final cartRepositoryProvider = Provider<CartRepository>(
+/// The cart kept while no one is signed in (or without Firebase).
+final memoryCartProvider = Provider<MemoryCartRepository>(
   (ref) => MemoryCartRepository(),
 );
+
+/// Where the cart is kept: the signed-in shopper's own in Firestore, so it
+/// survives a restart and is the same on every device; in memory otherwise.
+/// Tests set their own.
+final cartRepositoryProvider = Provider<CartRepository>((ref) {
+  final db = ref.watch(firestoreProvider);
+  final uid = ref.watch(currentUserProvider.select((u) => u.value?.uid));
+  if (db != null && uid != null) return FirestoreCartRepository(db, uid);
+  return ref.watch(memoryCartProvider);
+});
 
 final cartLinesProvider = StreamProvider<List<CartLine>>(
   (ref) => ref.watch(cartRepositoryProvider).lines(),

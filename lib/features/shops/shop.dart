@@ -6,6 +6,7 @@ class Shop {
     required this.area,
     this.kind = '',
     this.open = true,
+    this.ownerUid = '',
   });
 
   /// From Firestore's `shops/{id}` or the seed file.
@@ -16,6 +17,7 @@ class Shop {
       area: data['area'] as String? ?? '',
       kind: data['kind'] as String? ?? '',
       open: data['open'] as bool? ?? true,
+      ownerUid: data['ownerUid'] as String? ?? '',
     );
   }
 
@@ -30,6 +32,9 @@ class Shop {
 
   /// Taking orders now.
   final bool open;
+
+  /// Who runs it: their sign-in's user ID. Only they change its catalogue.
+  final String ownerUid;
 
   /// Whether a search matches its name, area or kind, ignoring case.
   bool matches(String query) {
