@@ -1,0 +1,85 @@
+rules_version = '2';
+
+// Who can read and change what in Firestore. Default: nothing. Each rule has
+// tests in firestore-tests/ (npm test there runs them on the local emulator).
+//
+//   shops/{shopId}                  a shop: anyone reads; its owner edits name, area, open
+//   shops/{shopId}/items/{itemId}   its catalogue: anyone reads; only its owner changes
+//   carts/{uid}/lines/{itemId}      a shopper's cart: only that shopper; no prices kept
+//   orders/{orderId}                read by its shopper and the shop's owner; written
+//                                   only by Cloud Functions (FIL-151)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function shop(shopId) {
+      return get(/databases/$(database)/documents/shops/$(shopId));
+    }
+
+    function ownsShop(shopId) {
+      return signedIn() && shop(shopId).data.ownerUid == request.auth.uid;
+    }
+
+    // Exactly these fields, no more and no fewer
+    function exactly(data, fields) {
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields);
+    }
+
+    function text(value, max) {
+      return value is string && value.size() >= 1 && value.size() <= max;
+    }
+
+    function validItem(data) {
+      return exactly(data, ['name', 'category', 'pricePaise', 'stock'])
+        && text(data.name, 80)
+        && text(data.category, 40)
+        && data.pricePaise is int && data.pricePaise > 0 && data.pricePaise <= 10000000
+        && data.stock is int && data.stock >= 0 && data.stock <= 100000;
+    }
+
+    // A cart line: the shop it's from and how many, never a price (checkout
+    // reads the price on the server). Only items that exist, and no more than
+    // the shop has in stock.
+    function validLine(itemId, data) {
+      let item = get(/databases/$(database)/documents/shops/$(data.shopId)/items/$(itemId));
+      return exactly(data, ['shopId', 'qty'])
+        && text(data.shopId, 100)
+        && data.qty is int && data.qty >= 1 && data.qty <= 99
+        && item != null
+        && data.qty <= item.data.stock;
+    }
+
+    match /shops/{shopId} {
+      allow read: if true;
+      // Shops are added by me, in the console or a script: never from the app.
+      allow create, delete: if false;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'area', 'open'])
+        && text(request.resource.data.name, 80)
+        && text(request.resource.data.area, 80)
+        && request.resource.data.open is bool;
+
+      match /items/{itemId} {
+        allow read: if true;
+        allow create, update: if ownsShop(shopId) && validItem(request.resource.data);
+        allow delete: if ownsShop(shopId);
+      }
+    }
+
+    match /carts/{uid}/lines/{itemId} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && validLine(itemId, request.resource.data);
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn()
+        && (resource.data.shopperUid == request.auth.uid || ownsShop(resource.data.shopId));
+      allow write: if false;
+    }
+  }
+}
