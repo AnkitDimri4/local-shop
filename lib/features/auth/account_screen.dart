@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../cart/cart_controller.dart';
+import '../orders/orders_screen.dart';
 import 'account.dart';
 import 'auth.dart';
 
@@ -352,7 +353,17 @@ class _SignedInState extends ConsumerState<_SignedIn> {
           const SizedBox(height: 8),
           Text(_note!, textAlign: TextAlign.center),
         ],
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.receipt_long_outlined),
+          title: const Text('Your orders'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const OrdersScreen())),
+        ),
+        const SizedBox(height: 16),
         OutlinedButton(
           onPressed: () => ref.read(accountServiceProvider).signOut(),
           child: const Text('Sign out'),

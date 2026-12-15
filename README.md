@@ -42,6 +42,45 @@ Without Firebase (the seed-file build), sign-in is a clearly labelled **demo**: 
 
 **Firebase setup this needs** (FIL-147): in the Firebase console, turn on the Google and Phone sign-in providers. Add the Android app's SHA-1 and SHA-256 fingerprints (Google sign-in and phone codes need them), and the iOS app's reversed client ID as a URL scheme. Phone sign-in works on Android and iOS; on the web, use Google.
 
+## Checkout and orders
+
+The cart's **Pay** button runs the checkout. The prices, the payment and the order's status are all decided by Cloud Functions (`functions/`), never by the app:
+
+1. **`createOrder`** reads the shopper's cart on the server, checks it's one open shop with everything in stock, prices it from the catalogue, saves the order (`awaiting_payment`) and creates a Razorpay order for that total.
+2. The app opens **Razorpay's checkout** (UPI, cards, net banking) for that Razorpay order.
+3. **`verifyPayment`** checks Razorpay's signature for this shopper's order, and **`razorpayWebhook`** checks the webhook's signature. Whichever arrives first marks the order paid, takes the stock and empties the cart; the second changes nothing. If an item ran out meanwhile, the order is cancelled and refunded in full.
+4. **`updateOrderStatus`** moves it on: the shop's owner accepts it, marks it ready, then collected. The shopper can cancel until the shop accepts it, and the shop until it's ready. A paid order that's cancelled is refunded in full.
+
+| Status | Means |
+|---|---|
+| Waiting for payment | Placed from the cart, not paid yet |
+| Placed | Paid, waiting for the shop |
+| Accepted by the shop | The shop is getting it ready |
+| Ready to collect | At the shop |
+| Collected | Done |
+| Cancelled | By the shopper, the shop, or because something ran out; refunded if paid |
+
+Without Firebase, checkout is a demo: the order is placed and "paid" at once, in memory. Paying works in the Android and iPhone apps; on the web, the button says so.
+
+**Setup this needs** (FIL-147): Razorpay test-mode keys, kept in Firebase's secret manager and never in code:
+
+```sh
+firebase functions:secrets:set RAZORPAY_KEY_ID
+firebase functions:secrets:set RAZORPAY_KEY_SECRET
+firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET
+firebase deploy --only functions,firestore:rules
+```
+
+Then in Razorpay's dashboard, add a webhook for `payment.captured` pointing at the `razorpayWebhook` function's URL, with the same webhook secret. The functions run in Mumbai (`asia-south1`).
+
+The functions' tests run on the Firestore emulator with Razorpay stood in:
+
+```sh
+cd functions
+npm ci
+npm test
+```
+
 ## Firestore and its security rules
 
 | Path | What | Who reads | Who writes |
@@ -81,17 +120,17 @@ lib/
     shops/             shops near you, search, a shop's catalogue
     cart/              the cart: one shop at a time, within stock
     auth/              sign-in (Google, phone), the profile, the account
+    orders/            checkout with Razorpay, and the shopper's orders
 assets/seed/           the seed shops
 firestore.rules        who can read and change what
 firestore-tests/       the rules' tests, on the emulator
+functions/             Cloud Functions: checkout, payments, order status, with tests
 ```
-
-Each feature gets its own folder as it's built: `orders/` (checkout and status) comes next.
 
 - **State:** Riverpod throughout. Screens read providers; tests override them with their own data.
 - **One feature, one folder:** its screens, providers and models together.
 - **Data:** each feature reads through a repository (Firestore, or in memory for the seed file and tests), so screens don't know where data lives.
-- **CI** (GitHub Actions) on every pull request: format, analyze, tests, an Android debug build, and the Firestore rules tests on the emulator.
+- **CI** (GitHub Actions) on every pull request: format, analyze, tests, an Android debug build, the Firestore rules tests, and the Cloud Functions tests on the emulator.
 
 ## The plan
 
