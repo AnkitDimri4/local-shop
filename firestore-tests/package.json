@@ -1,0 +1,15 @@
+{
+  "name": "local-shop-firestore-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests for firestore.rules, on Firebase's local emulator",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-local-shop --config ../firebase.json \"node --test\"",
+    "seed": "node seed.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "firebase": "12.19.0",
+    "firebase-tools": "15.40.0"
+  }
+}

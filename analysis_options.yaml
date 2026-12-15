@@ -11,6 +11,7 @@ analyzer:
     missing_return: error
   exclude:
     - build/**
+    - firestore-tests/**
     - android/**
     - ios/**
     - web/**

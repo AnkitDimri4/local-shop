@@ -1,0 +1,454 @@
+{
+  "shops": [
+    {
+      "id": "sharma-general-store",
+      "name": "Sharma General Store",
+      "area": "Rajpur Road",
+      "kind": "Groceries",
+      "ownerUid": "owner-sharma-general-store",
+      "open": true,
+      "items": [
+        {
+          "id": "sharma-01",
+          "name": "Aashirvaad atta, 5 kg",
+          "category": "Staples",
+          "pricePaise": 29500,
+          "stock": 12
+        },
+        {
+          "id": "sharma-02",
+          "name": "Basmati rice, 1 kg",
+          "category": "Staples",
+          "pricePaise": 14000,
+          "stock": 20
+        },
+        {
+          "id": "sharma-03",
+          "name": "Toor dal, 1 kg",
+          "category": "Staples",
+          "pricePaise": 16500,
+          "stock": 15
+        },
+        {
+          "id": "sharma-04",
+          "name": "Sugar, 1 kg",
+          "category": "Staples",
+          "pricePaise": 4800,
+          "stock": 30
+        },
+        {
+          "id": "sharma-05",
+          "name": "Iodised salt, 1 kg",
+          "category": "Staples",
+          "pricePaise": 2800,
+          "stock": 40
+        },
+        {
+          "id": "sharma-06",
+          "name": "Mustard oil, 1 L",
+          "category": "Staples",
+          "pricePaise": 18500,
+          "stock": 10
+        },
+        {
+          "id": "sharma-07",
+          "name": "Amul butter, 100 g",
+          "category": "Dairy",
+          "pricePaise": 6000,
+          "stock": 18
+        },
+        {
+          "id": "sharma-08",
+          "name": "Paneer, 200 g",
+          "category": "Dairy",
+          "pricePaise": 9000,
+          "stock": 8
+        },
+        {
+          "id": "sharma-09",
+          "name": "Curd, 400 g",
+          "category": "Dairy",
+          "pricePaise": 4500,
+          "stock": 10
+        },
+        {
+          "id": "sharma-10",
+          "name": "Toned milk, 500 ml",
+          "category": "Dairy",
+          "pricePaise": 3000,
+          "stock": 25
+        },
+        {
+          "id": "sharma-11",
+          "name": "Parle-G, 250 g",
+          "category": "Snacks",
+          "pricePaise": 2500,
+          "stock": 35
+        },
+        {
+          "id": "sharma-12",
+          "name": "Haldiram's bhujia, 200 g",
+          "category": "Snacks",
+          "pricePaise": 5500,
+          "stock": 14
+        },
+        {
+          "id": "sharma-13",
+          "name": "Maggi noodles, 4 pack",
+          "category": "Snacks",
+          "pricePaise": 5600,
+          "stock": 22
+        },
+        {
+          "id": "sharma-14",
+          "name": "Marie biscuits, 250 g",
+          "category": "Snacks",
+          "pricePaise": 3500,
+          "stock": 16
+        },
+        {
+          "id": "sharma-15",
+          "name": "Surf Excel, 1 kg",
+          "category": "Household",
+          "pricePaise": 14500,
+          "stock": 9
+        },
+        {
+          "id": "sharma-16",
+          "name": "Vim bar, 3 pack",
+          "category": "Household",
+          "pricePaise": 3500,
+          "stock": 20
+        },
+        {
+          "id": "sharma-17",
+          "name": "Colgate, 200 g",
+          "category": "Household",
+          "pricePaise": 11500,
+          "stock": 12
+        },
+        {
+          "id": "sharma-18",
+          "name": "Lifebuoy soap, 4 pack",
+          "category": "Household",
+          "pricePaise": 15600,
+          "stock": 11
+        },
+        {
+          "id": "sharma-19",
+          "name": "Matches, 10 box",
+          "category": "Household",
+          "pricePaise": 1000,
+          "stock": 50
+        },
+        {
+          "id": "sharma-20",
+          "name": "Agarbatti, 1 pack",
+          "category": "Household",
+          "pricePaise": 3000,
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "id": "doon-bakery",
+      "name": "Doon Bakery",
+      "area": "Paltan Bazaar",
+      "kind": "Bakery",
+      "ownerUid": "owner-doon-bakery",
+      "open": true,
+      "items": [
+        {
+          "id": "doon-01",
+          "name": "White bread",
+          "category": "Breads",
+          "pricePaise": 4000,
+          "stock": 15
+        },
+        {
+          "id": "doon-02",
+          "name": "Brown bread",
+          "category": "Breads",
+          "pricePaise": 5000,
+          "stock": 10
+        },
+        {
+          "id": "doon-03",
+          "name": "Pav, 6 pieces",
+          "category": "Breads",
+          "pricePaise": 3000,
+          "stock": 20
+        },
+        {
+          "id": "doon-04",
+          "name": "Multigrain loaf",
+          "category": "Breads",
+          "pricePaise": 7500,
+          "stock": 6
+        },
+        {
+          "id": "doon-05",
+          "name": "Burger buns, 4 pieces",
+          "category": "Breads",
+          "pricePaise": 4000,
+          "stock": 12
+        },
+        {
+          "id": "doon-06",
+          "name": "Sandwich bread",
+          "category": "Breads",
+          "pricePaise": 5500,
+          "stock": 9
+        },
+        {
+          "id": "doon-07",
+          "name": "Black forest, 500 g",
+          "category": "Cakes",
+          "pricePaise": 45000,
+          "stock": 3
+        },
+        {
+          "id": "doon-08",
+          "name": "Pineapple pastry",
+          "category": "Cakes",
+          "pricePaise": 6000,
+          "stock": 12
+        },
+        {
+          "id": "doon-09",
+          "name": "Chocolate truffle pastry",
+          "category": "Cakes",
+          "pricePaise": 7000,
+          "stock": 10
+        },
+        {
+          "id": "doon-10",
+          "name": "Plum cake, 400 g",
+          "category": "Cakes",
+          "pricePaise": 30000,
+          "stock": 5
+        },
+        {
+          "id": "doon-11",
+          "name": "Atta biscuits, 400 g",
+          "category": "Biscuits",
+          "pricePaise": 18000,
+          "stock": 8
+        },
+        {
+          "id": "doon-12",
+          "name": "Coconut cookies, 250 g",
+          "category": "Biscuits",
+          "pricePaise": 15000,
+          "stock": 9
+        },
+        {
+          "id": "doon-13",
+          "name": "Rusk, 300 g",
+          "category": "Biscuits",
+          "pricePaise": 9000,
+          "stock": 14
+        },
+        {
+          "id": "doon-14",
+          "name": "Nankhatai, 250 g",
+          "category": "Biscuits",
+          "pricePaise": 16000,
+          "stock": 7
+        },
+        {
+          "id": "doon-15",
+          "name": "Veg puff",
+          "category": "Savoury",
+          "pricePaise": 2500,
+          "stock": 24
+        },
+        {
+          "id": "doon-16",
+          "name": "Paneer puff",
+          "category": "Savoury",
+          "pricePaise": 3500,
+          "stock": 16
+        },
+        {
+          "id": "doon-17",
+          "name": "Chicken patty",
+          "category": "Savoury",
+          "pricePaise": 4500,
+          "stock": 12
+        },
+        {
+          "id": "doon-18",
+          "name": "Bun samosa",
+          "category": "Savoury",
+          "pricePaise": 3000,
+          "stock": 0
+        },
+        {
+          "id": "doon-19",
+          "name": "Garlic bread",
+          "category": "Savoury",
+          "pricePaise": 9000,
+          "stock": 8
+        },
+        {
+          "id": "doon-20",
+          "name": "Cheese sticks, 200 g",
+          "category": "Savoury",
+          "pricePaise": 12000,
+          "stock": 10
+        }
+      ]
+    },
+    {
+      "id": "ganga-medical-hall",
+      "name": "Ganga Medical Hall",
+      "area": "Clock Tower",
+      "kind": "Pharmacy",
+      "ownerUid": "owner-ganga-medical-hall",
+      "open": true,
+      "items": [
+        {
+          "id": "ganga-01",
+          "name": "Paracetamol 500 mg, 15 tablets",
+          "category": "Everyday",
+          "pricePaise": 3000,
+          "stock": 40
+        },
+        {
+          "id": "ganga-02",
+          "name": "ORS sachet",
+          "category": "Everyday",
+          "pricePaise": 2200,
+          "stock": 30
+        },
+        {
+          "id": "ganga-03",
+          "name": "Antiseptic liquid, 125 ml",
+          "category": "Everyday",
+          "pricePaise": 9500,
+          "stock": 12
+        },
+        {
+          "id": "ganga-04",
+          "name": "Band-aids, 20 pack",
+          "category": "Everyday",
+          "pricePaise": 6000,
+          "stock": 18
+        },
+        {
+          "id": "ganga-05",
+          "name": "Cotton roll, 100 g",
+          "category": "Everyday",
+          "pricePaise": 5500,
+          "stock": 15
+        },
+        {
+          "id": "ganga-06",
+          "name": "Thermometer, digital",
+          "category": "Everyday",
+          "pricePaise": 25000,
+          "stock": 6
+        },
+        {
+          "id": "ganga-07",
+          "name": "Hand sanitiser, 200 ml",
+          "category": "Care",
+          "pricePaise": 10000,
+          "stock": 20
+        },
+        {
+          "id": "ganga-08",
+          "name": "Face masks, 10 pack",
+          "category": "Care",
+          "pricePaise": 15000,
+          "stock": 14
+        },
+        {
+          "id": "ganga-09",
+          "name": "Moisturiser, 100 ml",
+          "category": "Care",
+          "pricePaise": 19500,
+          "stock": 9
+        },
+        {
+          "id": "ganga-10",
+          "name": "Sunscreen SPF 50, 50 g",
+          "category": "Care",
+          "pricePaise": 42000,
+          "stock": 5
+        },
+        {
+          "id": "ganga-11",
+          "name": "Baby diapers, M, 20",
+          "category": "Baby",
+          "pricePaise": 65000,
+          "stock": 6
+        },
+        {
+          "id": "ganga-12",
+          "name": "Baby wipes, 72",
+          "category": "Baby",
+          "pricePaise": 29900,
+          "stock": 10
+        },
+        {
+          "id": "ganga-13",
+          "name": "Baby lotion, 200 ml",
+          "category": "Baby",
+          "pricePaise": 24500,
+          "stock": 7
+        },
+        {
+          "id": "ganga-14",
+          "name": "Feeding bottle, 250 ml",
+          "category": "Baby",
+          "pricePaise": 38000,
+          "stock": 0
+        },
+        {
+          "id": "ganga-15",
+          "name": "Vitamin C, 60 tablets",
+          "category": "Wellness",
+          "pricePaise": 42000,
+          "stock": 8
+        },
+        {
+          "id": "ganga-16",
+          "name": "Chyawanprash, 500 g",
+          "category": "Wellness",
+          "pricePaise": 23500,
+          "stock": 10
+        },
+        {
+          "id": "ganga-17",
+          "name": "Glucose powder, 500 g",
+          "category": "Wellness",
+          "pricePaise": 17000,
+          "stock": 12
+        },
+        {
+          "id": "ganga-18",
+          "name": "Green tea, 25 bags",
+          "category": "Wellness",
+          "pricePaise": 18500,
+          "stock": 15
+        },
+        {
+          "id": "ganga-19",
+          "name": "Honey, 250 g",
+          "category": "Wellness",
+          "pricePaise": 16500,
+          "stock": 11
+        },
+        {
+          "id": "ganga-20",
+          "name": "Protein powder, 500 g",
+          "category": "Wellness",
+          "pricePaise": 125000,
+          "stock": 3
+        }
+      ]
+    }
+  ]
+}

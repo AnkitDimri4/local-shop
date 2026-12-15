@@ -1,4 +1,4 @@
-package `in`.ankitdimri.local_shop
+package com.ankitdimri.localshop
 
 import io.flutter.embedding.android.FlutterActivity
 
