@@ -12,6 +12,7 @@ analyzer:
   exclude:
     - build/**
     - firestore-tests/**
+    - functions/**
     - android/**
     - ios/**
     - web/**

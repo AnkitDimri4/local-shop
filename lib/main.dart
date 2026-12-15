@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'features/auth/account.dart';
 import 'features/auth/auth.dart';
+import 'features/orders/orders_providers.dart';
 import 'features/shops/shop_repository.dart';
 import 'features/shops/shops_provider.dart';
 
@@ -16,7 +18,7 @@ import 'features/shops/shops_provider.dart';
 ///   (nothing)                        the seed file's shops, no Firebase needed
 ///   --dart-define=FIRESTORE=true     Firestore (once FIL-147 adds the config)
 ///   --dart-define=EMULATOR=true      the local emulators: Firestore on 8085,
-///                                    Authentication on 9099
+///                                    Authentication on 9099, Functions on 5001
 const bool useFirestore = bool.fromEnvironment('FIRESTORE');
 const bool useEmulator = bool.fromEnvironment('EMULATOR');
 
@@ -31,8 +33,11 @@ Future<void> main() async {
       db.useFirestoreEmulator('127.0.0.1', 8085);
       await auth.useAuthEmulator('127.0.0.1', 9099);
     }
+    final functions = FirebaseFunctions.instanceFor(region: 'asia-south1');
+    if (useEmulator) functions.useFunctionsEmulator('127.0.0.1', 5001);
     overrides.addAll([
       firestoreProvider.overrideWithValue(db),
+      functionsProvider.overrideWithValue(functions),
       authRepositoryProvider.overrideWithValue(FirebaseAuthRepository(auth)),
       shopRepositoryProvider.overrideWithValue(FirestoreShopRepository(db)),
     ]);

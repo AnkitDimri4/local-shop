@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
+import '../orders/pay_button.dart';
 import '../shops/shop.dart';
 import '../shops/shops_provider.dart';
 import 'cart.dart';
@@ -86,10 +87,7 @@ class _Filled extends ConsumerWidget {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              const FilledButton(
-                onPressed: null, // checkout is FIL-151
-                child: Text('Checkout coming soon'),
-              ),
+              PayButton(totalPaise: total),
             ],
           ),
         ),

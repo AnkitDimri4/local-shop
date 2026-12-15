@@ -1,0 +1,20 @@
+{
+  "name": "local-shop-functions",
+  "private": true,
+  "type": "module",
+  "description": "Cloud Functions: checkout with Razorpay, and order status",
+  "main": "src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-local-shop --config ../firebase.json \"node --test\""
+  },
+  "dependencies": {
+    "firebase-admin": "14.6.0",
+    "firebase-functions": "7.4.0"
+  },
+  "devDependencies": {
+    "firebase-tools": "15.40.0"
+  }
+}
