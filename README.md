@@ -21,10 +21,26 @@ Where the shops come from is chosen when the app is built:
 | Build | Shops from |
 |---|---|
 | `flutter run` | The seed file, `assets/seed/shops.json`: three made-up Dehradun shops, 20 items each. No Firebase needed |
-| `flutter run --dart-define=EMULATOR=true` | Firestore's local emulator (below) |
+| `flutter run --dart-define=EMULATOR=true` | The local emulators (below): Firestore and Authentication |
 | `flutter run --dart-define=FIRESTORE=true` | The real Firestore, once the Firebase project's config is added |
 
-Until sign-in comes in, the cart is kept in memory. Once a shopper signs in, it lives in Firestore, so it survives a restart and is the same on every device.
+## Signing in
+
+Shoppers and shop owners sign in the same way, from the person icon on the home screen:
+
+- **Google**, or
+- **a mobile number** (+91) and a 6-digit code sent by text message. Android often reads the code by itself.
+
+Signing in is optional for browsing. Once signed in:
+
+- **The cart** lives in Firestore, so it survives a restart and is the same on every device. Whatever was in the cart before signing in moves into it.
+- **A profile** holds their name, mobile number and an address for deliveries, and nothing else.
+- **A shop owner** is anyone whose sign-in runs a shop (`shops/{id}.ownerUid`). They see "You run …" on their account.
+- **Sign out** and **Delete my account** are on the same screen. Deleting removes the cart, the profile and the sign-in; orders stay with the shop for its records.
+
+Without Firebase (the seed-file build), sign-in is a clearly labelled **demo**: Google signs in a demo shopper, and any mobile number takes the code `123456`.
+
+**Firebase setup this needs** (FIL-147): in the Firebase console, turn on the Google and Phone sign-in providers. Add the Android app's SHA-1 and SHA-256 fingerprints (Google sign-in and phone codes need them), and the iOS app's reversed client ID as a URL scheme. Phone sign-in works on Android and iOS; on the web, use Google.
 
 ## Firestore and its security rules
 
@@ -34,6 +50,7 @@ Until sign-in comes in, the cart is kept in memory. Once a shopper signs in, it 
 | `shops/{shopId}/items/{itemId}` | Its catalogue: name, category, price in paise, stock | Anyone | Its owner, with every field checked |
 | `carts/{uid}/lines/{itemId}` | A cart line: the shop and how many. **No price** | That shopper | That shopper: items that exist, 1–99, never more than in stock |
 | `orders/{orderId}` | An order | Its shopper and the shop's owner | Nobody from the app: Cloud Functions only |
+| `users/{uid}` | A profile: name, an Indian mobile number, an address | That person | That person: those three fields only, each checked |
 
 Anything else is closed. Money is always whole paise; prices are read from the catalogue and checked again on the server at checkout, never trusted from the app.
 
@@ -48,7 +65,7 @@ npm test             # starts the emulator, runs the tests, stops it
 To run the app against the emulator with the seed shops loaded:
 
 ```sh
-npx --prefix firestore-tests firebase emulators:start --only firestore --project demo-local-shop
+npx --prefix firestore-tests firebase emulators:start --only firestore,auth --project demo-local-shop
 npm --prefix firestore-tests run seed        # in another terminal
 flutter run --dart-define=EMULATOR=true
 ```
@@ -63,12 +80,13 @@ lib/
   features/
     shops/             shops near you, search, a shop's catalogue
     cart/              the cart: one shop at a time, within stock
+    auth/              sign-in (Google, phone), the profile, the account
 assets/seed/           the seed shops
 firestore.rules        who can read and change what
 firestore-tests/       the rules' tests, on the emulator
 ```
 
-Each feature gets its own folder as it's built: `auth/` (sign-in) and `orders/` (checkout and status) come next.
+Each feature gets its own folder as it's built: `orders/` (checkout and status) comes next.
 
 - **State:** Riverpod throughout. Screens read providers; tests override them with their own data.
 - **One feature, one folder:** its screens, providers and models together.

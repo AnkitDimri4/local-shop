@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/account_screen.dart';
 import '../cart/cart_button.dart';
 import 'shop.dart';
 import 'shop_screen.dart';
@@ -23,7 +24,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Local Shop'),
-        actions: const [CartButton()],
+        actions: [
+          IconButton(
+            tooltip: 'Your account',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
+            ),
+            icon: const Icon(Icons.person_outline),
+          ),
+          const CartButton(),
+        ],
       ),
       body: shops.when(
         loading: () => const Center(child: CircularProgressIndicator()),

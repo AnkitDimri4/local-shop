@@ -133,9 +133,40 @@ describe("orders", () => {
   });
 });
 
+describe("profiles", () => {
+  const me = { name: "Asha Rawat", phone: "+919876543210", address: "12 Rajpur Road, Dehradun" };
+
+  test("a shopper writes, reads and deletes their own profile", async () => {
+    await assertSucceeds(setDoc(doc(as(SHOPPER), `users/${SHOPPER}`), me));
+    await assertSucceeds(getDoc(doc(as(SHOPPER), `users/${SHOPPER}`)));
+    await assertSucceeds(updateDoc(doc(as(SHOPPER), `users/${SHOPPER}`), { address: "Clock Tower" }));
+    await assertSucceeds(deleteDoc(doc(as(SHOPPER), `users/${SHOPPER}`)));
+  });
+
+  test("nobody reads or writes someone else's profile, signed out or as a shop owner", async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), `users/${SHOPPER}`), me));
+    await assertFails(getDoc(doc(as(OTHER), `users/${SHOPPER}`)));
+    await assertFails(getDoc(doc(as(OWNER), `users/${SHOPPER}`)));
+    await assertFails(getDoc(doc(as(null), `users/${SHOPPER}`)));
+    await assertFails(setDoc(doc(as(OTHER), `users/${SHOPPER}`), me));
+    await assertFails(deleteDoc(doc(as(OTHER), `users/${SHOPPER}`)));
+  });
+
+  test("a profile holds a name, an Indian mobile number and an address, and nothing else", async () => {
+    const put = (data) => setDoc(doc(as(SHOPPER), `users/${SHOPPER}`), data);
+    await assertSucceeds(put({ name: "Asha", phone: "", address: "" }));
+    await assertFails(put({ ...me, phone: "9876543210" })); // not +91
+    await assertFails(put({ ...me, phone: "+915876543210" })); // not a mobile
+    await assertFails(put({ ...me, name: "x".repeat(81) }));
+    await assertFails(put({ ...me, address: "x".repeat(301) }));
+    await assertFails(put({ ...me, role: "owner" })); // no making yourself an owner
+    await assertFails(put({ ...me, name: 42 }));
+  });
+});
+
 describe("anything else", () => {
-  test("is closed: users and other collections wait for their own rules", async () => {
-    await assertFails(setDoc(doc(as(SHOPPER), `users/${SHOPPER}`), { name: "Me" }));
+  test("is closed", async () => {
     await assertFails(getDoc(doc(as(SHOPPER), "secrets/x")));
+    await assertFails(setDoc(doc(as(SHOPPER), "anything/x"), { a: 1 }));
   });
 });

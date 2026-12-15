@@ -90,6 +90,9 @@ class MemoryCartRepository implements CartRepository {
 
   List<CartLine> get _current => List.unmodifiable(_lines.values);
 
+  /// The lines now, once.
+  List<CartLine> get current => _current;
+
   @override
   Stream<List<CartLine>> lines() {
     return Stream.multi((controller) {
