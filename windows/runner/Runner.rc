@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "in.ankitdimri" "\0"
+            VALUE "CompanyName", "Ankit Dimri" "\0"
             VALUE "FileDescription", "local_shop" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "local_shop" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 in.ankitdimri. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Ankit Dimri. All rights reserved." "\0"
             VALUE "OriginalFilename", "local_shop.exe" "\0"
             VALUE "ProductName", "local_shop" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
