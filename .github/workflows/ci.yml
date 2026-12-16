@@ -26,6 +26,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Keeps Gradle's downloads between runs, keyed on android/'s Gradle
+          # files: the Android build asked Maven Central for them afresh each
+          # time, and twice got "429 Too Many Requests" (after #2 and #3).
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/app/*.gradle*
+            android/gradle/wrapper/gradle-wrapper.properties
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
