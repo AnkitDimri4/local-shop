@@ -1,0 +1,14 @@
+{
+  "name": "local-shop-site",
+  "private": true,
+  "type": "module",
+  "description": "The public web pages: one per shop, built ahead of time for search",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "cards": "node cards.mjs"
+  }
+}

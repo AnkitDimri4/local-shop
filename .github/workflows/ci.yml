@@ -1,7 +1,7 @@
 # Every pull request and push to main: format, analyze, tests, an Android
-# debug build and a Windows build; and on the Firestore emulator, the security
-# rules' tests and the Cloud Functions' tests. Actions are pinned to commits;
-# Flutter to one version.
+# debug build, a Windows build and the shop pages; and on the Firestore
+# emulator, the security rules' tests and the Cloud Functions' tests. Actions
+# are pinned to commits; Flutter to one version.
 name: CI
 
 on:
@@ -113,6 +113,26 @@ jobs:
 
       - name: Functions tests
         run: npm test
+
+  # The public shop pages (site/): their tests, then the build itself
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Site tests
+        run: npm test
+
+      - name: Build the pages
+        run: npm run build
 
   # The shop owner's app for Windows (FIL-152): it must build on every change.
   # Windows runners cost twice the minutes, so this job only builds.

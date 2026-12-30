@@ -103,6 +103,25 @@ A push tells each side what it needs to know, sent by the `orderPush` Cloud Func
 - Firestore's location must be Mumbai (`asia-south1`), the same as the `orderPush` trigger. If the database is elsewhere, change the trigger's region in `functions/src/index.js` to match.
 - For iPhone and Mac, upload an APNs key to Firebase and turn on Push Notifications in Xcode. Android needs nothing more.
 
+## A web page for each shop
+
+Each shop has a public page that search engines can find: its name, area, opening hours, address and popular items, with a link to order in the app. The pages are plain HTML, built ahead of time in `site/`. They load fast on a phone, and search engines read them in full, unlike the Flutter web app.
+
+```sh
+cd site
+npm test          # the pages' checks
+npm run build     # into site/dist/: a page per open shop, an index, sitemap.xml, robots.txt
+npm run cards     # redraws the preview pictures in site/cards/ (needs Playwright); commit them
+firebase deploy --only hosting
+```
+
+- **Each page has** a title and description sized for Google, a canonical address, and an Open Graph preview card (`card.jpg`). Its structured data is schema.org's `LocalBusiness` type (GroceryStore, Bakery or Pharmacy), with the address, opening hours and the popular items' prices.
+- **The data** comes from `assets/seed/shops.json`: each shop's `about`, `address`, `hours` and `popular` item IDs. A shop with `"open": false` isn't published. The build refuses a shop with no address or with hours it can't read.
+- **The seed shops are made up.** Put real shops in before deploying, so no made-up business reaches Google.
+- **Lighthouse on a phone** (30 December, built locally): performance 97–100, accessibility 100, best practices 100, SEO 100 on all four pages.
+
+**Setup this needs** (FIL-147): set `baseUrl` in `site/site.json` to the Firebase Hosting address (`https://<project-id>.web.app`, or a custom domain), then deploy. After that, check each page in Google's Rich Results Test and add the site to Search Console with its sitemap.
+
 ## Firestore and its security rules
 
 | Path | What | Who reads | Who writes |
@@ -165,6 +184,7 @@ lib/
     orders/            checkout with Razorpay, and the shopper's orders
     owner/             the shop owner's dashboard, and the app's computer home
     push/              notifications: asking, saving the phone, opening a tapped one
+site/                  the public page for each shop, built ahead of time for search
 assets/seed/           the seed shops
 firestore.rules        who can read and change what
 firestore-tests/       the rules' tests, on the emulator
