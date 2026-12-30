@@ -122,11 +122,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.50.2
-          channel: stable
-          cache: true
+      # flutter-action unpacks Flutter with unzip, which Windows runners
+      # don't have; the same pinned version, cloned instead
+      - name: Install Flutter 3.50.2
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
       - name: Get packages
         run: flutter pub get
