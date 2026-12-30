@@ -7,6 +7,43 @@
       "kind": "Groceries",
       "ownerUid": "owner-sharma-general-store",
       "open": true,
+      "about": "Groceries, staples and household needs on Rajpur Road, packed and ready to collect.",
+      "address": {
+        "street": "14 Rajpur Road",
+        "locality": "Dehradun",
+        "region": "Uttarakhand",
+        "postalCode": "248001",
+        "country": "IN"
+      },
+      "hours": [
+        {
+          "days": [
+            "Mo",
+            "Tu",
+            "We",
+            "Th",
+            "Fr",
+            "Sa"
+          ],
+          "opens": "08:00",
+          "closes": "21:30"
+        },
+        {
+          "days": [
+            "Su"
+          ],
+          "opens": "09:00",
+          "closes": "14:00"
+        }
+      ],
+      "popular": [
+        "sharma-01",
+        "sharma-02",
+        "sharma-03",
+        "sharma-07",
+        "sharma-10",
+        "sharma-13"
+      ],
       "items": [
         {
           "id": "sharma-01",
@@ -157,6 +194,37 @@
       "kind": "Bakery",
       "ownerUid": "owner-doon-bakery",
       "open": true,
+      "about": "Fresh bread, cakes, puffs and biscuits from Paltan Bazaar, baked every morning.",
+      "address": {
+        "street": "32 Paltan Bazaar",
+        "locality": "Dehradun",
+        "region": "Uttarakhand",
+        "postalCode": "248001",
+        "country": "IN"
+      },
+      "hours": [
+        {
+          "days": [
+            "Mo",
+            "Tu",
+            "We",
+            "Th",
+            "Fr",
+            "Sa",
+            "Su"
+          ],
+          "opens": "07:30",
+          "closes": "21:00"
+        }
+      ],
+      "popular": [
+        "doon-01",
+        "doon-07",
+        "doon-13",
+        "doon-15",
+        "doon-16",
+        "doon-14"
+      ],
       "items": [
         {
           "id": "doon-01",
@@ -307,6 +375,37 @@
       "kind": "Pharmacy",
       "ownerUid": "owner-ganga-medical-hall",
       "open": true,
+      "about": "Medicines, first aid, baby care and health products near the Clock Tower.",
+      "address": {
+        "street": "5 Clock Tower Chowk",
+        "locality": "Dehradun",
+        "region": "Uttarakhand",
+        "postalCode": "248001",
+        "country": "IN"
+      },
+      "hours": [
+        {
+          "days": [
+            "Mo",
+            "Tu",
+            "We",
+            "Th",
+            "Fr",
+            "Sa",
+            "Su"
+          ],
+          "opens": "08:00",
+          "closes": "23:00"
+        }
+      ],
+      "popular": [
+        "ganga-01",
+        "ganga-02",
+        "ganga-03",
+        "ganga-04",
+        "ganga-05",
+        "ganga-06"
+      ],
       "items": [
         {
           "id": "ganga-01",

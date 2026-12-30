@@ -52,3 +52,6 @@ node_modules/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# The shop pages, built by site/build.mjs
+site/dist/
