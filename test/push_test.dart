@@ -236,7 +236,7 @@ void main() {
       await tester.tap(find.byTooltip('Cart, 1 items'));
       await tester.pumpAndSettle();
       expect(messaging.asked, 0);
-      await tester.tap(find.text('Pay ₹90'));
+      await tester.tap(find.text('Pay ₹90 with UPI'));
       await tester.pumpAndSettle();
       expect(find.text('Your orders'), findsOneWidget);
       expect(messaging.asked, 1);

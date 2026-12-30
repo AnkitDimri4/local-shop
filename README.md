@@ -81,6 +81,35 @@ npm ci
 npm test
 ```
 
+## The checkout A/B test
+
+**What's tested:** the wording of the checkout button. Does "Place order · ₹90" get more people to finish paying than "Pay ₹90 with UPI"? The first says what happens; the second, how they'll pay.
+
+**How:**
+- **Firebase A/B Testing** gives each phone one version, at random, through the Remote Config key `checkout_button`: `pay_with_upi` (the control) or `place_order`. The app fetches it at launch. Offline, or with any other value, it shows the control.
+- **Analytics records three steps**, as Google Analytics' standard events:
+
+  | Event | When | Means |
+  |---|---|---|
+  | `begin_checkout` | The cart opens with something in it | Checkout opened |
+  | `add_payment_info` | They tap the button | Payment started |
+  | `purchase` | The order is placed and paid | Payment done: **the experiment's goal** |
+
+  Each carries the shop's ID and the amount in rupees, and `purchase` has the order's ID. None carries a name, phone number or what's in the cart.
+- Without Firebase (the demo), the button shows the control and nothing is sent. To see the other version, build with `--dart-define=CHECKOUT_BUTTON=place_order`.
+
+**Setting it up** (once FIL-147 has made the Firebase project):
+1. Remote Config: add the parameter `checkout_button`, with the default `pay_with_upi`.
+2. A/B Testing, then Create experiment, then Remote Config. Target the Android app, with 100% of users and two variants, both at 50%:
+   - Baseline: `checkout_button` = `pay_with_upi`;
+   - Variant A: `checkout_button` = `place_order`.
+3. Goal: **`purchase`**. Add `begin_checkout` and `add_payment_info` as extra metrics, so a drop shows at which step it happened.
+4. Start it. To try a version on your own phone first, add the phone as one of the experiment's test devices, by its Firebase Installation ID.
+
+**Reading the result:** A/B Testing shows each version's share of users who reached `purchase`, and how likely it is that one beats the other. Wait until it names a leader; with few users, that can take weeks. With only a handful of test users, the difference is noise: report it as "no clear winner yet", not as a result. Then roll out the winner from the experiment's page; Remote Config's default becomes its value.
+
+**Privacy:** Analytics collects the events above plus Google's standard device data. Say so in the Play Store's Data safety form (FIL-156), and in the app's privacy page.
+
 ## Notifications
 
 A push tells each side what it needs to know, sent by the `orderPush` Cloud Function whenever an order changes:
@@ -165,6 +194,7 @@ lib/
     orders/            checkout with Razorpay, and the shopper's orders
     owner/             the shop owner's dashboard, and the app's computer home
     push/              notifications: asking, saving the phone, opening a tapped one
+    experiment/        the checkout A/B test: Remote Config and Analytics events
 assets/seed/           the seed shops
 firestore.rules        who can read and change what
 firestore-tests/       the rules' tests, on the emulator
