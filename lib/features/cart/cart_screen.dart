@@ -87,7 +87,7 @@ class _Filled extends ConsumerWidget {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              PayButton(totalPaise: total),
+              PayButton(totalPaise: total, shopId: lines.first.shopId),
             ],
           ),
         ),

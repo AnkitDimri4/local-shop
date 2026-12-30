@@ -289,7 +289,7 @@ void main() {
           tester,
           signedIn: const AppUser(uid: 'u1', name: 'Asha'),
         );
-        await tester.tap(find.text('Pay ₹90'));
+        await tester.tap(find.text('Pay ₹90 with UPI'));
         await tester.pumpAndSettle();
 
         expect(find.text('Your orders'), findsOneWidget);
