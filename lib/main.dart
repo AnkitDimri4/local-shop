@@ -10,7 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'features/auth/account.dart';
 import 'features/auth/auth.dart';
+import 'features/orders/orders.dart';
 import 'features/orders/orders_providers.dart';
+import 'features/owner/owner.dart';
 import 'features/shops/shop_repository.dart';
 import 'features/shops/shops_provider.dart';
 
@@ -42,14 +44,18 @@ Future<void> main() async {
       shopRepositoryProvider.overrideWithValue(FirestoreShopRepository(db)),
     ]);
   } else {
-    // No Firebase: the seed file's shops, and demo sign-in (account.dart)
-    overrides.add(
+    // No Firebase: the seed file's shops, demo sign-in (account.dart), and
+    // two orders waiting at Doon Bakery for the owner's app to show
+    final orders = MemoryOrdersRepository();
+    seedDemoOrders(orders);
+    overrides.addAll([
       shopRepositoryProvider.overrideWithValue(
         SeedShopRepository.fromJson(
           await rootBundle.loadString('assets/seed/shops.json'),
         ),
       ),
-    );
+      memoryOrdersProvider.overrideWithValue(orders),
+    ]);
   }
   runApp(ProviderScope(overrides: overrides, child: const LocalShopApp()));
 }

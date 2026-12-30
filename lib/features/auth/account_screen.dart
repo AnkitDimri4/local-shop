@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../cart/cart_controller.dart';
 import '../orders/orders_screen.dart';
+import '../owner/owner_dashboard.dart';
 import 'account.dart';
 import 'auth.dart';
 
@@ -308,10 +309,19 @@ class _SignedInState extends ConsumerState<_SignedIn> {
         Text('Signed in as $who', style: theme.textTheme.titleMedium),
         if (owned.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Chip(
-            avatar: const Icon(Icons.storefront_outlined, size: 18),
-            label: Text('You run ${owned.map((s) => s.name).join(', ')}'),
-          ),
+          for (final shop in owned)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.storefront_outlined),
+              title: Text('Run ${shop.name}'),
+              subtitle: const Text('Orders and catalogue'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => OwnerDashboard(shop: shop),
+                ),
+              ),
+            ),
         ],
         const SizedBox(height: 24),
         TextField(

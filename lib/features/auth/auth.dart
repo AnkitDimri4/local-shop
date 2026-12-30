@@ -130,6 +130,13 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signInWithGoogle() async {
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.linux)) {
+      throw const SignInException(
+        'Google sign-in isn’t available on this computer yet.',
+      );
+    }
     try {
       if (kIsWeb) {
         await _auth.signInWithPopup(GoogleAuthProvider());
@@ -158,6 +165,17 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<String?> sendCode(String phone) {
+    // Firebase sends codes to phones and browsers only, not computer apps
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.macOS ||
+            defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.linux)) {
+      return Future.error(
+        const SignInException(
+          'Sign in with a code works in the phone app, not on a computer.',
+        ),
+      );
+    }
     final done = Completer<String?>();
     _auth
         .verifyPhoneNumber(
@@ -291,6 +309,10 @@ class DemoAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async => _set(null);
+
+  /// Demo only: sign in as a seed shop's owner, to try the owner's app.
+  Future<void> signInAsOwner(String uid, String name) async =>
+      _set(AppUser(uid: uid, name: name));
 
   @override
   Future<void> deleteUser() async => _set(null);

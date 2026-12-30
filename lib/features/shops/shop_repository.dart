@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -12,6 +13,9 @@ abstract interface class ShopRepository {
 
   /// A shop's catalogue, by category then name, updating live.
   Stream<List<Item>> items(String shopId);
+
+  /// Adds or changes one of a shop's items. The rules let only its owner.
+  Future<void> saveItem(String shopId, Item item);
 }
 
 List<Item> _sorted(Iterable<Item> items) {
@@ -51,6 +55,14 @@ class FirestoreShopRepository implements ShopRepository {
           ]),
         );
   }
+
+  @override
+  Future<void> saveItem(String shopId, Item item) => _db
+      .collection('shops')
+      .doc(shopId)
+      .collection('items')
+      .doc(item.id)
+      .set(item.toMap());
 }
 
 /// The seed file's shops (assets/seed/shops.json), kept in memory: the app runs
@@ -82,10 +94,41 @@ class SeedShopRepository implements ShopRepository {
   final List<Shop> _shops;
   final Map<String, List<Item>> _items;
 
+  /// An item as it is now, without waiting on a stream.
+  Item? itemNow(String shopId, String itemId) {
+    for (final item in _items[shopId] ?? const <Item>[]) {
+      if (item.id == itemId) return item;
+    }
+    return null;
+  }
+
+  final StreamController<String> _changes = StreamController.broadcast();
+
   @override
   Stream<List<Shop>> shops() => Stream.value(List.unmodifiable(_shops));
 
   @override
-  Stream<List<Item>> items(String shopId) =>
-      Stream.value(_sorted(_items[shopId] ?? const []));
+  Stream<List<Item>> items(String shopId) {
+    List<Item> now() => _sorted(_items[shopId] ?? const []);
+    return Stream.multi((controller) {
+      controller.add(now());
+      final sub = _changes.stream
+          .where((changed) => changed == shopId)
+          .listen((_) => controller.add(now()));
+      controller.onCancel = sub.cancel;
+    });
+  }
+
+  /// Changes the demo's catalogue in memory, so the demo owner's edits show.
+  @override
+  Future<void> saveItem(String shopId, Item item) async {
+    final list = _items.putIfAbsent(shopId, () => []);
+    final at = list.indexWhere((i) => i.id == item.id);
+    if (at < 0) {
+      list.add(item);
+    } else {
+      list[at] = item;
+    }
+    _changes.add(shopId);
+  }
 }

@@ -24,3 +24,14 @@ String _indianGrouping(int value) {
   if (head.isNotEmpty) pairs.insert(0, head);
   return '${pairs.join(',')},$last3';
 }
+
+/// What an owner typed as a price in rupees ("40", "40.5", "₹1,250.00") in
+/// paise, or null if it isn't one: more than two decimals, or nothing to read.
+int? parseRupees(String typed) {
+  final text = typed.replaceAll(RegExp(r'[₹,\s]'), '');
+  final match = RegExp(r'^(\d+)(?:\.(\d{1,2}))?$').firstMatch(text);
+  if (match == null) return null;
+  final rupees = int.parse(match.group(1)!);
+  final paise = int.parse((match.group(2) ?? '0').padRight(2, '0'));
+  return rupees * 100 + paise;
+}

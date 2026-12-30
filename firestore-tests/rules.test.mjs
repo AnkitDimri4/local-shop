@@ -3,7 +3,7 @@
 import { after, before, beforeEach, describe, test } from "node:test";
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
 
 const OWNER = "owner-doon";
 const SHOPPER = "shopper-1";
@@ -118,6 +118,21 @@ describe("carts", () => {
 });
 
 describe("orders", () => {
+  test("a shop's owner lists their shop's orders; nobody else can list them", async () => {
+    const forShop = (uid, shopId) => getDocs(query(collection(as(uid), "orders"), where("shopId", "==", shopId)));
+    await assertSucceeds(forShop(OWNER, "doon"));
+    await assertFails(forShop("owner-other", "doon"));
+    await assertFails(forShop(SHOPPER, "doon"));
+    await assertFails(forShop(null, "doon"));
+    await assertFails(getDocs(collection(as(OWNER), "orders"))); // all orders: no
+  });
+
+  test("a shopper lists their own orders, and only theirs", async () => {
+    const mine = (uid, who) => getDocs(query(collection(as(uid), "orders"), where("shopperUid", "==", who)));
+    await assertSucceeds(mine(SHOPPER, SHOPPER));
+    await assertFails(mine(OTHER, SHOPPER));
+  });
+
   test("its shopper and the shop's owner read an order; nobody else does", async () => {
     await assertSucceeds(getDoc(doc(as(SHOPPER), "orders/o1")));
     await assertSucceeds(getDoc(doc(as(OWNER), "orders/o1")));

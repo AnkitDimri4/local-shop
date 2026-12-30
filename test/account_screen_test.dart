@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_shop/app.dart';
 import 'package:local_shop/features/auth/account.dart';
 import 'package:local_shop/features/auth/auth.dart';
+import 'package:local_shop/features/owner/owner_dashboard.dart';
 import 'package:local_shop/features/shops/shop_repository.dart';
 import 'package:local_shop/features/shops/shops_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -134,12 +135,15 @@ void main() {
     expect(find.widgetWithText(TextField, '+919876543210'), findsOneWidget);
   });
 
-  testWidgets('a shop’s owner sees the shops they run', (tester) async {
+  testWidgets('a shop’s owner can open the shop they run', (tester) async {
     await _openAccount(
       tester,
       signedIn: const AppUser(uid: 'owner-doon-bakery', name: 'Doon owner'),
     );
-    expect(find.text('You run Doon Bakery'), findsOneWidget);
+    expect(find.text('Run Doon Bakery'), findsOneWidget);
+    await tester.tap(find.text('Run Doon Bakery'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OwnerDashboard), findsOneWidget);
   });
 
   testWidgets('sign out goes back to the sign-in options', (tester) async {

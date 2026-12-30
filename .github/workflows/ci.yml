@@ -1,6 +1,7 @@
-# Every pull request and push to main: format, analyze, tests and an Android
-# debug build; and on the Firestore emulator, the security rules' tests and the
-# Cloud Functions' tests. Actions are pinned to commits; Flutter to one version.
+# Every pull request and push to main: format, analyze, tests, an Android
+# debug build and a Windows build; and on the Firestore emulator, the security
+# rules' tests and the Cloud Functions' tests. Actions are pinned to commits;
+# Flutter to one version.
 name: CI
 
 on:
@@ -110,3 +111,23 @@ jobs:
 
       - name: Functions tests
         run: npm test
+
+  # The shop owner's app for Windows (FIL-152): it must build on every change.
+  # Windows runners cost twice the minutes, so this job only builds.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Windows release build
+        run: flutter build windows --release

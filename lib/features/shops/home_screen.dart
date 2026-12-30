@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/account.dart';
 import '../auth/account_screen.dart';
 import '../cart/cart_button.dart';
+import '../owner/owner_dashboard.dart';
 import 'shop.dart';
 import 'shop_screen.dart';
 import 'shops_provider.dart';
@@ -21,10 +23,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final shops = ref.watch(shopsProvider);
+    final owned = ref.watch(ownedShopsProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Local Shop'),
         actions: [
+          if (owned.isNotEmpty)
+            IconButton(
+              tooltip: 'Your shop',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => OwnerDashboard(shop: owned.first),
+                ),
+              ),
+              icon: const Icon(Icons.storefront_outlined),
+            ),
           IconButton(
             tooltip: 'Your account',
             onPressed: () => Navigator.of(context).push(
