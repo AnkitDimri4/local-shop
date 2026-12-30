@@ -8,6 +8,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Run by hand on any branch, to check it before its pull request is opened
+  workflow_dispatch:
 
 permissions:
   contents: read
