@@ -8,7 +8,7 @@
     "node": "22"
   },
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-local-shop --config ../firebase.json \"node --test\""
+    "test": "firebase emulators:exec --only firestore --project demo-local-shop --config ../firebase.json \"node --test --test-concurrency=1\""
   },
   "dependencies": {
     "firebase-admin": "14.6.0",

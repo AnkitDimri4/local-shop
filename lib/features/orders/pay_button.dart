@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
 import '../auth/account.dart';
 import '../auth/account_screen.dart';
+import '../push/push.dart';
 import 'checkout.dart';
 import 'orders_providers.dart';
 import 'orders_screen.dart';
@@ -45,6 +48,10 @@ class _PayButtonState extends ConsumerState<PayButton> {
     setState(() => _paying = false);
     switch (result) {
       case CheckoutPlaced():
+        // After their first order is when hearing of it makes sense: ask then
+        final uid = ref.read(currentUserProvider).value?.uid;
+        final push = ref.read(pushServiceProvider);
+        if (uid != null && push != null) unawaited(push.ask(uid));
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => const OrdersScreen()),
         );

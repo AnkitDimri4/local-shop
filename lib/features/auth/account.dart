@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../cart/cart.dart';
 import '../cart/cart_controller.dart';
+import '../push/push.dart';
 import '../shops/shop.dart';
 import '../shops/shops_provider.dart';
 import 'auth.dart';
@@ -51,6 +52,7 @@ final accountServiceProvider = Provider<AccountService>(
     profiles: ref.watch(profileRepositoryProvider),
     memoryCart: ref.watch(memoryCartProvider),
     db: ref.watch(firestoreProvider),
+    push: ref.watch(pushServiceProvider),
   ),
 );
 
@@ -61,12 +63,16 @@ class AccountService {
     required this.profiles,
     required this.memoryCart,
     required this.db,
+    this.push,
   });
 
   final AuthRepository auth;
   final ProfileRepository profiles;
   final MemoryCartRepository memoryCart;
   final FirebaseFirestore? db;
+
+  /// Push notifications, where there are any.
+  final PushService? push;
 
   /// Signs in with Google, then [afterSignIn].
   Future<void> signInWithGoogle() async {
@@ -123,15 +129,20 @@ class AccountService {
     }
   }
 
-  Future<void> signOut() => auth.signOut();
+  /// Signs out. First this phone stops getting their order notifications.
+  Future<void> signOut() async {
+    await push?.forget();
+    await auth.signOut();
+  }
 
   /// Deletes everything kept about them, then the sign-in itself: the cart,
-  /// the profile, then the account. Orders they placed stay with the shop,
+  /// their phones' notification tokens, the profile, then the account. Orders they placed stay with the shop,
   /// which needs them for its records; they hold no name or address.
   Future<void> deleteAccount(CartRepository cart) async {
     final user = auth.currentUser;
     if (user == null) return;
     await cart.clear();
+    await push?.forgetAll(user.uid);
     await profiles.delete(user.uid);
     await auth.deleteUser();
   }

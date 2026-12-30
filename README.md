@@ -81,6 +81,28 @@ npm ci
 npm test
 ```
 
+## Notifications
+
+A push tells each side what it needs to know, sent by the `orderPush` Cloud Function whenever an order changes:
+
+| When | Who hears | What it says |
+|---|---|---|
+| A paid order arrives | The shop's owner | "New order #A7K2Q9: ₹255", and what's in it |
+| The shop accepts it | The shopper | "Doon Bakery accepted your order" |
+| It's ready | The shopper | "Your order is ready to collect" |
+| The shop cancels it, or an item ran out as they paid | The shopper | That it's cancelled, and that their payment is refunded |
+| The shopper cancels it | The shop's owner | "Order #A7K2Q9 was cancelled" |
+
+- **Asking at the right moment:** never when the app opens. A shopper is asked right after their first order; an owner when they first open their shop's dashboard. If they say no, they aren't asked again.
+- **Tapping a push opens that order:** the shopper's orders with it picked out, or the owner's dashboard with it selected. This works whether the app was closed or in the background.
+- **Each phone is saved by its Firebase Installation ID** under the person's account, only while they're signed in. Signing out removes it; deleting the account removes all their phones. IDs that Firebase reports as gone are deleted when a push to them fails.
+- Phones (Android, iPhone) and the Mac get pushes. Windows has no Cloud Messaging in Flutter, so the owner's app there relies on its sound while open. With the app open, a push isn't shown: the screen already updates live.
+
+**Setup this needs** (FIL-147):
+- Turn on Cloud Messaging in the Firebase project. Deploy with `firebase deploy --only functions,firestore:rules`.
+- Firestore's location must be Mumbai (`asia-south1`), the same as the `orderPush` trigger. If the database is elsewhere, change the trigger's region in `functions/src/index.js` to match.
+- For iPhone and Mac, upload an APNs key to Firebase and turn on Push Notifications in Xcode. Android needs nothing more.
+
 ## Firestore and its security rules
 
 | Path | What | Who reads | Who writes |
@@ -90,6 +112,7 @@ npm test
 | `carts/{uid}/lines/{itemId}` | A cart line: the shop and how many. **No price** | That shopper | That shopper: items that exist, 1–99, never more than in stock |
 | `orders/{orderId}` | An order | Its shopper and the shop's owner | Nobody from the app: Cloud Functions only |
 | `users/{uid}` | A profile: name, an Indian mobile number, an address | That person | That person: those three fields only, each checked |
+| `users/{uid}/devices/{fid}` | A phone that allowed notifications, by its Firebase Installation ID | That person | That person: the platform and the server's time only |
 
 Anything else is closed. Money is always whole paise; prices are read from the catalogue and checked again on the server at checkout, never trusted from the app.
 
@@ -141,10 +164,11 @@ lib/
     auth/              sign-in (Google, phone), the profile, the account
     orders/            checkout with Razorpay, and the shopper's orders
     owner/             the shop owner's dashboard, and the app's computer home
+    push/              notifications: asking, saving the phone, opening a tapped one
 assets/seed/           the seed shops
 firestore.rules        who can read and change what
 firestore-tests/       the rules' tests, on the emulator
-functions/             Cloud Functions: checkout, payments, order status, with tests
+functions/             Cloud Functions: checkout, payments, order status, notifications, with tests
 ```
 
 - **State:** Riverpod throughout. Screens read providers; tests override them with their own data.

@@ -3,7 +3,7 @@
 import { after, before, beforeEach, describe, test } from "node:test";
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 
 const OWNER = "owner-doon";
 const SHOPPER = "shopper-1";
@@ -176,6 +176,32 @@ describe("profiles", () => {
     await assertFails(put({ ...me, address: "x".repeat(301) }));
     await assertFails(put({ ...me, role: "owner" })); // no making yourself an owner
     await assertFails(put({ ...me, name: 42 }));
+  });
+});
+
+describe("phones for push notifications", () => {
+  const FID = "cZ3x-Ab_12QwErTyUiOp4s";
+  const phone = (uid) => doc(as(uid), `users/${uid}/devices/${FID}`);
+
+  test("you add, read and remove your own phone", async () => {
+    await assertSucceeds(setDoc(phone("asha"), { platform: "android", updatedAt: serverTimestamp() }));
+    await assertSucceeds(getDocs(collection(as("asha"), "users/asha/devices")));
+    await assertSucceeds(deleteDoc(phone("asha")));
+  });
+
+  test("nobody else sees or touches it", async () => {
+    await assertSucceeds(setDoc(phone("asha"), { platform: "android", updatedAt: serverTimestamp() }));
+    const theirs = doc(as("ravi"), `users/asha/devices/${FID}`);
+    await assertFails(getDoc(theirs));
+    await assertFails(setDoc(theirs, { platform: "android", updatedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(theirs));
+    await assertFails(getDocs(collection(as(null), "users/asha/devices")));
+  });
+
+  test("only a platform and the time, as the server sees it", async () => {
+    await assertFails(setDoc(phone("asha"), { platform: "android", updatedAt: new Date(2020, 0, 1) }));
+    await assertFails(setDoc(phone("asha"), { platform: "windows", updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(phone("asha"), { platform: "android", updatedAt: serverTimestamp(), name: "Asha" }));
   });
 });
 

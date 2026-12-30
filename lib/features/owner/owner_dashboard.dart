@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
+import '../auth/account.dart';
 import '../auth/account_screen.dart';
 import '../orders/orders.dart';
+import '../push/push.dart';
 import '../shops/shop.dart';
 import '../shops/shops_provider.dart';
 import 'owner.dart';
@@ -16,16 +20,29 @@ const double wideLayout = 900;
 /// laptop: both side by side, and keys for the selected order (A accept,
 /// R ready, D collected). A new order plays the computer's alert sound.
 class OwnerDashboard extends ConsumerStatefulWidget {
-  const OwnerDashboard({super.key, required this.shop});
+  const OwnerDashboard({super.key, required this.shop, this.openOrderId});
 
   final Shop shop;
+
+  /// The order to pick first: the one a tapped notification was about.
+  final String? openOrderId;
 
   @override
   ConsumerState<OwnerDashboard> createState() => _OwnerDashboardState();
 }
 
 class _OwnerDashboardState extends ConsumerState<OwnerDashboard> {
-  String? _selected;
+  late String? _selected = widget.openOrderId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Opening their shop is when an owner wants to hear of new orders: ask
+    // then (once), not when the app starts
+    final uid = ref.read(currentUserProvider).value?.uid;
+    final push = ref.read(pushServiceProvider);
+    if (uid != null && push != null) unawaited(push.ask(uid));
+  }
 
   void _say(String message) {
     ScaffoldMessenger.of(context)
