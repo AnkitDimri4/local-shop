@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -10,7 +11,10 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'features/auth/account.dart';
 import 'features/auth/auth.dart';
+import 'features/orders/orders.dart';
 import 'features/orders/orders_providers.dart';
+import 'features/owner/owner.dart';
+import 'features/push/push.dart';
 import 'features/shops/shop_repository.dart';
 import 'features/shops/shops_provider.dart';
 
@@ -36,20 +40,28 @@ Future<void> main() async {
     final functions = FirebaseFunctions.instanceFor(region: 'asia-south1');
     if (useEmulator) functions.useFunctionsEmulator('127.0.0.1', 5001);
     overrides.addAll([
+      if (FirebasePushMessaging.supported)
+        pushMessagingProvider.overrideWithValue(
+          FirebasePushMessaging(FirebaseMessaging.instance),
+        ),
       firestoreProvider.overrideWithValue(db),
       functionsProvider.overrideWithValue(functions),
       authRepositoryProvider.overrideWithValue(FirebaseAuthRepository(auth)),
       shopRepositoryProvider.overrideWithValue(FirestoreShopRepository(db)),
     ]);
   } else {
-    // No Firebase: the seed file's shops, and demo sign-in (account.dart)
-    overrides.add(
+    // No Firebase: the seed file's shops, demo sign-in (account.dart), and
+    // two orders waiting at Doon Bakery for the owner's app to show
+    final orders = MemoryOrdersRepository();
+    seedDemoOrders(orders);
+    overrides.addAll([
       shopRepositoryProvider.overrideWithValue(
         SeedShopRepository.fromJson(
           await rootBundle.loadString('assets/seed/shops.json'),
         ),
       ),
-    );
+      memoryOrdersProvider.overrideWithValue(orders),
+    ]);
   }
   runApp(ProviderScope(overrides: overrides, child: const LocalShopApp()));
 }

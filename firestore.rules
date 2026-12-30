@@ -9,6 +9,7 @@ rules_version = '2';
 //   orders/{orderId}                read by its shopper and the shop's owner; written
 //                                   only by Cloud Functions (FIL-151)
 //   users/{uid}                     a profile (name, phone, address): only that person
+//   users/{uid}/devices/{fid}       a phone, for notifications: only that person
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -67,6 +68,17 @@ service cloud.firestore {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
         && validProfile(request.resource.data);
+    }
+
+    // A phone that allowed notifications, by its Firebase Installation ID. Only
+    // that person reads, adds or removes their own; Cloud Functions send to them.
+    match /users/{uid}/devices/{fid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && fid.size() <= 200
+        && request.resource.data.keys().hasOnly(['platform', 'updatedAt'])
+        && request.resource.data.platform in ['android', 'ios', 'macos']
+        && request.resource.data.updatedAt == request.time;
     }
 
     match /shops/{shopId} {

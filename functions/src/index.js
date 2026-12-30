@@ -1,12 +1,16 @@
-// The Cloud Functions the app calls, and Razorpay's webhook. The logic is in
-// orders.js, which tests run against the Firestore emulator; this only wires it
-// to Firebase. Region: Mumbai. Secrets live in Firebase's secret manager:
+// The Cloud Functions the app calls, Razorpay's webhook, and the push sent when
+// an order changes. The logic is in orders.js and push.js, which tests run
+// against the Firestore emulator; this only wires it to Firebase.
+// Region: Mumbai. Secrets live in Firebase's secret manager:
 //   firebase functions:secrets:set RAZORPAY_KEY_ID (and _KEY_SECRET, _WEBHOOK_SECRET)
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { getMessaging } from "firebase-admin/messaging";
+import { onDocumentUpdated } from "firebase-functions/firestore";
 import { HttpsError, onCall, onRequest } from "firebase-functions/https";
 import { defineSecret } from "firebase-functions/params";
 import { OrderError, changeStatus, confirmPayment, handleWebhook, placeOrder } from "./orders.js";
+import { onOrderChanged } from "./push.js";
 import { makeRazorpay } from "./razorpay.js";
 
 initializeApp();
@@ -71,3 +75,14 @@ export const razorpayWebhook = onRequest({ ...options, secrets: [...SECRETS, WEB
   });
   res.status(answer.status).send(answer.body);
 });
+
+/** An order changed: a push to the shopper or the shop's owner (push.js). */
+export const orderPush = onDocumentUpdated({ document: "orders/{orderId}", region: "asia-south1", maxInstances: 5 }, (event) =>
+  onOrderChanged({
+    db,
+    messaging: getMessaging(),
+    orderId: event.params.orderId,
+    before: event.data?.before.data(),
+    after: event.data?.after.data(),
+  }),
+);

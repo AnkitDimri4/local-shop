@@ -86,6 +86,15 @@ class ShopOrder {
   bool get shopperCanCancel =>
       status == OrderStatus.awaitingPayment || status == OrderStatus.placed;
 
+  /// Where the shop's owner can move it next, as functions/src/orders.js
+  /// allows: no skipping steps, no going back, cancel until it's ready.
+  List<OrderStatus> get ownerMoves => switch (status) {
+    OrderStatus.placed => const [OrderStatus.accepted, OrderStatus.cancelled],
+    OrderStatus.accepted => const [OrderStatus.ready, OrderStatus.cancelled],
+    OrderStatus.ready => const [OrderStatus.collected],
+    _ => const [],
+  };
+
   ShopOrder copyWith({OrderStatus? status, String? payment}) => ShopOrder(
     id: id,
     shopId: shopId,
@@ -98,9 +107,13 @@ class ShopOrder {
   );
 }
 
-/// The orders a shopper can see: their own, newest first.
+/// The orders a person can see: a shopper's own, or a shop's (for its
+/// owner), newest first.
 abstract interface class OrdersRepository {
   Stream<List<ShopOrder>> mine(String uid);
+
+  /// Every order placed with [shopId]; the rules let only its owner list them.
+  Stream<List<ShopOrder>> forShop(String shopId);
 }
 
 List<ShopOrder> _newestFirst(Iterable<ShopOrder> orders) {
@@ -115,16 +128,21 @@ class FirestoreOrdersRepository implements OrdersRepository {
   final FirebaseFirestore _db;
 
   // Sorted here rather than by Firestore, so no composite index is needed
-  @override
-  Stream<List<ShopOrder>> mine(String uid) => _db
+  Stream<List<ShopOrder>> _where(String field, String value) => _db
       .collection('orders')
-      .where('shopperUid', isEqualTo: uid)
+      .where(field, isEqualTo: value)
       .snapshots()
       .map(
         (snap) => _newestFirst([
           for (final d in snap.docs) ShopOrder.fromMap(d.id, d.data()),
         ]),
       );
+
+  @override
+  Stream<List<ShopOrder>> mine(String uid) => _where('shopperUid', uid);
+
+  @override
+  Stream<List<ShopOrder>> forShop(String shopId) => _where('shopId', shopId);
 }
 
 /// Orders kept in memory: for the demo build (no Firebase) and tests.
@@ -137,14 +155,28 @@ class MemoryOrdersRepository implements OrdersRepository {
       if (owner == uid) order,
   ]);
 
-  @override
-  Stream<List<ShopOrder>> mine(String uid) {
+  List<ShopOrder> _ofShop(String shopId) => _newestFirst([
+    for (final (_, order) in _orders.values)
+      if (order.shopId == shopId) order,
+  ]);
+
+  Stream<List<ShopOrder>> _live(List<ShopOrder> Function() now) {
     return Stream.multi((controller) {
-      controller.add(_of(uid));
-      final sub = _changes.stream.listen((_) => controller.add(_of(uid)));
+      controller.add(now());
+      final sub = _changes.stream.listen((_) => controller.add(now()));
       controller.onCancel = sub.cancel;
     });
   }
+
+  @override
+  Stream<List<ShopOrder>> mine(String uid) => _live(() => _of(uid));
+
+  @override
+  Stream<List<ShopOrder>> forShop(String shopId) =>
+      _live(() => _ofShop(shopId));
+
+  /// Who placed an order, for the demo's own updates.
+  String? shopperOf(String id) => _orders[id]?.$1;
 
   void put(String uid, ShopOrder order) {
     _orders[order.id] = (uid, order);

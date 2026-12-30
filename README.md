@@ -35,7 +35,7 @@ Signing in is optional for browsing. Once signed in:
 
 - **The cart** lives in Firestore, so it survives a restart and is the same on every device. Whatever was in the cart before signing in moves into it.
 - **A profile** holds their name, mobile number and an address for deliveries, and nothing else.
-- **A shop owner** is anyone whose sign-in runs a shop (`shops/{id}.ownerUid`). They see "You run …" on their account.
+- **A shop owner** is anyone whose sign-in runs a shop (`shops/{id}.ownerUid`). They see "Run <shop>" on their account, and a shop icon on the home screen, both opening the shop owner's dashboard (below).
 - **Sign out** and **Delete my account** are on the same screen. Deleting removes the cart, the profile and the sign-in; orders stay with the shop for its records.
 
 Without Firebase (the seed-file build), sign-in is a clearly labelled **demo**: Google signs in a demo shopper, and any mobile number takes the code `123456`.
@@ -81,6 +81,28 @@ npm ci
 npm test
 ```
 
+## Notifications
+
+A push tells each side what it needs to know, sent by the `orderPush` Cloud Function whenever an order changes:
+
+| When | Who hears | What it says |
+|---|---|---|
+| A paid order arrives | The shop's owner | "New order #A7K2Q9: ₹255", and what's in it |
+| The shop accepts it | The shopper | "Doon Bakery accepted your order" |
+| It's ready | The shopper | "Your order is ready to collect" |
+| The shop cancels it, or an item ran out as they paid | The shopper | That it's cancelled, and that their payment is refunded |
+| The shopper cancels it | The shop's owner | "Order #A7K2Q9 was cancelled" |
+
+- **Asking at the right moment:** never when the app opens. A shopper is asked right after their first order; an owner when they first open their shop's dashboard. If they say no, they aren't asked again.
+- **Tapping a push opens that order:** the shopper's orders with it picked out, or the owner's dashboard with it selected. This works whether the app was closed or in the background.
+- **Each phone is saved by its Firebase Installation ID** under the person's account, only while they're signed in. Signing out removes it; deleting the account removes all their phones. IDs that Firebase reports as gone are deleted when a push to them fails.
+- Phones (Android, iPhone) and the Mac get pushes. Windows has no Cloud Messaging in Flutter, so the owner's app there relies on its sound while open. With the app open, a push isn't shown: the screen already updates live.
+
+**Setup this needs** (FIL-147):
+- Turn on Cloud Messaging in the Firebase project. Deploy with `firebase deploy --only functions,firestore:rules`.
+- Firestore's location must be Mumbai (`asia-south1`), the same as the `orderPush` trigger. If the database is elsewhere, change the trigger's region in `functions/src/index.js` to match.
+- For iPhone and Mac, upload an APNs key to Firebase and turn on Push Notifications in Xcode. Android needs nothing more.
+
 ## Firestore and its security rules
 
 | Path | What | Who reads | Who writes |
@@ -90,6 +112,7 @@ npm test
 | `carts/{uid}/lines/{itemId}` | A cart line: the shop and how many. **No price** | That shopper | That shopper: items that exist, 1–99, never more than in stock |
 | `orders/{orderId}` | An order | Its shopper and the shop's owner | Nobody from the app: Cloud Functions only |
 | `users/{uid}` | A profile: name, an Indian mobile number, an address | That person | That person: those three fields only, each checked |
+| `users/{uid}/devices/{fid}` | A phone that allowed notifications, by its Firebase Installation ID | That person | That person: the platform and the server's time only |
 
 Anything else is closed. Money is always whole paise; prices are read from the catalogue and checked again on the server at checkout, never trusted from the app.
 
@@ -109,6 +132,25 @@ npm --prefix firestore-tests run seed        # in another terminal
 flutter run --dart-define=EMULATOR=true
 ```
 
+## The shop owner's app
+
+On a Mac or a Windows computer the app opens as the shop owner's app: sign in, and it shows the dashboard of the shop you run. On a phone, owners reach the same dashboard from the shop icon.
+
+```sh
+flutter run -d macos            # or -d windows
+flutter build windows --release # CI builds this on every change
+```
+
+- **Orders, live**, in stages: New, Being made, Ready to collect, then Finished. A new order plays the computer's alert sound and shows a note with its number and total.
+- **Buttons on each order** for the moves its stage allows: Accept, Mark ready, Collected, Cancel. Cancel asks first, and says the shopper is refunded in full if they paid. The moves go through the `updateOrderStatus` Cloud Function.
+- **Keys** for the selected order (click one to select it; otherwise the oldest new order): **A** accept, **R** ready, **D** collected.
+- **The catalogue** beside the orders: change an item's price and how many are in stock. 0 in stock shows it as out of stock to shoppers.
+- **Wide or narrow:** at 900 points wide or more, orders and catalogue sit side by side; narrower, they're two tabs.
+
+Without Firebase, the demo has a **"Sign in as Doon Bakery's owner (demo)"** button and two orders waiting, so every part can be tried.
+
+**Signing in on a computer** with the real Firebase: Google works on a Mac. Windows has no Google or phone sign-in in Firebase's Flutter packages yet, so owners on Windows need another way in (a follow-up issue).
+
 ## How it's organised
 
 ```
@@ -121,16 +163,18 @@ lib/
     cart/              the cart: one shop at a time, within stock
     auth/              sign-in (Google, phone), the profile, the account
     orders/            checkout with Razorpay, and the shopper's orders
+    owner/             the shop owner's dashboard, and the app's computer home
+    push/              notifications: asking, saving the phone, opening a tapped one
 assets/seed/           the seed shops
 firestore.rules        who can read and change what
 firestore-tests/       the rules' tests, on the emulator
-functions/             Cloud Functions: checkout, payments, order status, with tests
+functions/             Cloud Functions: checkout, payments, order status, notifications, with tests
 ```
 
 - **State:** Riverpod throughout. Screens read providers; tests override them with their own data.
 - **One feature, one folder:** its screens, providers and models together.
 - **Data:** each feature reads through a repository (Firestore, or in memory for the seed file and tests), so screens don't know where data lives.
-- **CI** (GitHub Actions) on every pull request: format, analyze, tests, an Android debug build, the Firestore rules tests, and the Cloud Functions tests on the emulator.
+- **CI** (GitHub Actions) on every pull request: format, analyze, tests, an Android debug build, a Windows build, the Firestore rules tests, and the Cloud Functions tests on the emulator.
 
 ## The plan
 

@@ -6,8 +6,11 @@ import 'orders.dart';
 import 'orders_providers.dart';
 
 /// The shopper's orders, newest first, updating live as the shop moves them on.
+/// A tapped notification opens it at its order, picked out.
 class OrdersScreen extends ConsumerWidget {
-  const OrdersScreen({super.key});
+  const OrdersScreen({super.key, this.openOrderId});
+
+  final String? openOrderId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,19 +27,42 @@ class OrdersScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 itemCount: orders.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, i) => _OrderCard(order: orders[i]),
+                itemBuilder: (context, i) => _OrderCard(
+                  order: orders[i],
+                  picked: orders[i].id == openOrderId,
+                ),
               ),
       ),
     );
   }
 }
 
-class _OrderCard extends ConsumerWidget {
-  const _OrderCard({required this.order});
+class _OrderCard extends ConsumerStatefulWidget {
+  const _OrderCard({required this.order, this.picked = false});
 
   final ShopOrder order;
 
-  Future<void> _cancel(BuildContext context, WidgetRef ref) async {
+  /// The order a notification was about: shown picked out, and scrolled to.
+  final bool picked;
+
+  @override
+  ConsumerState<_OrderCard> createState() => _OrderCardState();
+}
+
+class _OrderCardState extends ConsumerState<_OrderCard> {
+  ShopOrder get order => widget.order;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.picked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Scrollable.ensureVisible(context, alignment: 0.1);
+      });
+    }
+  }
+
+  Future<void> _cancel() async {
     final paid = order.payment == 'paid';
     final sure = await showDialog<bool>(
       context: context,
@@ -64,7 +90,7 @@ class _OrderCard extends ConsumerWidget {
     try {
       await ref.read(checkoutServiceProvider)?.cancel(order.id);
     } on Exception {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Couldn’t cancel it. Please try again.'),
@@ -75,7 +101,7 @@ class _OrderCard extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final refund = switch (order.payment) {
       'refunded' => 'Refunded in full',
@@ -83,6 +109,7 @@ class _OrderCard extends ConsumerWidget {
       _ => null,
     };
     return Card(
+      color: widget.picked ? theme.colorScheme.secondaryContainer : null,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -122,7 +149,7 @@ class _OrderCard extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => _cancel(context, ref),
+                  onPressed: _cancel,
                   child: const Text('Cancel order'),
                 ),
               ),

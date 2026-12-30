@@ -1,12 +1,15 @@
-# Every pull request and push to main: format, analyze, tests and an Android
-# debug build; and on the Firestore emulator, the security rules' tests and the
-# Cloud Functions' tests. Actions are pinned to commits; Flutter to one version.
+# Every pull request and push to main: format, analyze, tests, an Android
+# debug build and a Windows build; and on the Firestore emulator, the security
+# rules' tests and the Cloud Functions' tests. Actions are pinned to commits;
+# Flutter to one version.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+  # Run by hand on any branch, to check it before its pull request is opened
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -110,3 +113,25 @@ jobs:
 
       - name: Functions tests
         run: npm test
+
+  # The shop owner's app for Windows (FIL-152): it must build on every change.
+  # Windows runners cost twice the minutes, so this job only builds.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # flutter-action unpacks Flutter with unzip, which Windows runners
+      # don't have; the same pinned version, cloned instead
+      - name: Install Flutter 3.50.2
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Windows release build
+        run: flutter build windows --release

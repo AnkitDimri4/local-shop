@@ -74,4 +74,20 @@ class Item {
   final int stock;
 
   bool get inStock => stock > 0;
+
+  /// The fields Firestore keeps for an item, exactly as the rules check them.
+  Map<String, Object?> toMap() => {
+    'name': name,
+    'category': category,
+    'pricePaise': pricePaise,
+    'stock': stock,
+  };
+
+  Item copyWith({int? pricePaise, int? stock}) => Item(
+    id: id,
+    name: name,
+    category: category,
+    pricePaise: pricePaise ?? this.pricePaise,
+    stock: stock ?? this.stock,
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_shop/features/auth/account.dart';
 import 'package:local_shop/features/auth/auth.dart';
@@ -25,6 +26,34 @@ void main() {
   });
 
   group('Firebase sign-in', () {
+    test('on a computer, what Firebase can’t do says so', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      String? asked;
+      final repo = FirebaseAuthRepository(
+        MockFirebaseAuth(),
+        googleIdToken: () async => asked = 'id-token',
+      );
+      await expectLater(
+        repo.signInWithGoogle(),
+        throwsA(isA<SignInException>()),
+      );
+      expect(asked, isNull);
+      await expectLater(
+        repo.sendCode('+919876543210'),
+        throwsA(isA<SignInException>()),
+      );
+
+      // A Mac has Google, but no codes by text
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      await repo.signInWithGoogle();
+      expect(asked, 'id-token');
+      await expectLater(
+        repo.sendCode('+919876543210'),
+        throwsA(isA<SignInException>()),
+      );
+    });
+
     test('Google: its ID token signs in to Firebase', () async {
       final auth = MockFirebaseAuth(
         mockUser: MockUser(uid: 'g1', displayName: 'Asha Rawat'),

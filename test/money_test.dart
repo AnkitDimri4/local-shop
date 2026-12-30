@@ -18,4 +18,15 @@ void main() {
   test('a refund shows with a minus sign', () {
     expect(formatPaise(-4050), '-₹40.50');
   });
+
+  test('reads a price typed in rupees', () {
+    expect(parseRupees('40'), 4000);
+    expect(parseRupees('40.5'), 4050);
+    expect(parseRupees('₹1,250.75'), 125075);
+    expect(parseRupees(' 9 '), 900);
+    expect(parseRupees(''), isNull);
+    expect(parseRupees('forty'), isNull);
+    expect(parseRupees('40.505'), isNull);
+    expect(parseRupees('-40'), isNull);
+  });
 }
